@@ -73,7 +73,13 @@ export default defineConfig({
         navigateFallback: "/index.html",
         // Never intercept Firebase Auth's iframe handler or any callable-functions
         // path. Both must always hit the network.
-        navigateFallbackDenylist: [/^\/__\/auth/, /^\/api\//],
+        navigateFallbackDenylist: [
+          /^\/__\/auth/,
+          /^\/api\//,
+          // Claude connector endpoints are served by a Cloud Function.
+          /^\/mcp/,
+          /^\/\.well-known\//,
+        ],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2,ttf}"],
         // Variable fonts are precached on first load (they're in the
         // glob above), but the runtime cache here is the safety net

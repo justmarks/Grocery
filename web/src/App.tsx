@@ -30,6 +30,9 @@ const Settings = lazy(() =>
 const Import = lazy(() =>
   import("./routes/Import").then((m) => ({ default: m.Import })),
 );
+const AuthorizeConnector = lazy(() =>
+  import("./routes/AuthorizeConnector").then((m) => ({ default: m.AuthorizeConnector })),
+);
 const Invite = lazy(() =>
   import("./routes/Invite").then((m) => ({ default: m.Invite })),
 );
@@ -79,6 +82,8 @@ export function App() {
                 its own no-household-friendly UI. */}
             <Route path="/invite/:inviteId" element={<Invite />} />
             <Route path="/import" element={<Import />} />
+            {/* Claude connector consent screen. */}
+            <Route path="/oauth/authorize" element={<AuthorizeConnector />} />
 
             {/* Auth + household-required routes. */}
             <Route element={<RequireHousehold />}>
