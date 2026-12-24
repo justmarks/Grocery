@@ -2,10 +2,14 @@
 // from the design guide. Mirrors design-system/ui_kits/grocery_app/SignIn.jsx
 // pixel-for-pixel.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Brand, Button } from "../components/ui";
 import { useAuth } from "../lib/useAuth";
+
+// Google's redirect reloads the app, which drops router state, so the
+// page to return to is also kept in sessionStorage.
+const RETURN_TO = "grocery.signin.returnTo";
 
 export function SignIn() {
   const { user, loading, configured, signInWithGoogle } = useAuth();
@@ -13,21 +17,32 @@ export function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const fromState = (
+    location.state as { from?: { pathname: string; search?: string } } | null
+  )?.from;
+  const returnTo = fromState
+    ? fromState.pathname + (fromState.search ?? "")
+    : sessionStorage.getItem(RETURN_TO);
+
+  useEffect(() => {
+    if (user) sessionStorage.removeItem(RETURN_TO);
+  }, [user]);
+
   if (loading) {
     return <CenteredCard><Brand variant="mark" /></CenteredCard>;
   }
 
   if (user) {
-    // Honor the location.state.from set by RequireAuth — e.g. when a
-    // signed-out user clicked an invite link, send them back to it
-    // after sign-in instead of dumping them on the household home.
-    const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname;
-    return <Navigate to={from && from !== "/signin" ? from : "/"} replace />;
+    // Send the user back where RequireAuth caught them (an invite, an
+    // import, the connector consent screen) instead of the home list.
+    const to = returnTo && !returnTo.startsWith("/signin") ? returnTo : "/";
+    return <Navigate to={to} replace />;
   }
 
   async function handleSignIn() {
     setBusy(true);
     setError(null);
+    if (returnTo) sessionStorage.setItem(RETURN_TO, returnTo);
     try {
       await signInWithGoogle();
     } catch (err) {

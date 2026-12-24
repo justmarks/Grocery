@@ -21,6 +21,7 @@ import {
   Toast,
 } from "../components/ui";
 import { CategoryOrderList } from "../components/CategoryOrderList";
+import { ConnectedApps } from "../components/ConnectedApps";
 import { MembersSection } from "../components/MembersSection";
 import { useAuth } from "../lib/useAuth";
 import { useUserDoc } from "../lib/userDoc";
@@ -412,6 +413,8 @@ export function Settings() {
                 disabled={busy}
               />
             </section>
+
+            <ConnectedApps />
 
             {/* ---------- Save bar ---------- */}
             <div

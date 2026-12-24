@@ -19,14 +19,18 @@
 
 import { onCall, HttpsError, type CallableRequest } from "firebase-functions/v2/https";
 import { setGlobalOptions } from "firebase-functions/v2/options";
-import { initializeApp } from "firebase-admin/app";
+import { getApps, initializeApp } from "firebase-admin/app";
 import {
   FieldValue,
   Timestamp,
   getFirestore,
 } from "firebase-admin/firestore";
 
-initializeApp();
+// Claude connector (MCP). See README § "Claude connector".
+export { mcp } from "./mcp/http";
+export { approveConnector, listConnectors, revokeConnector } from "./mcp/connector";
+
+if (getApps().length === 0) initializeApp();
 setGlobalOptions({ region: "us-central1", maxInstances: 10 });
 
 const db = getFirestore();

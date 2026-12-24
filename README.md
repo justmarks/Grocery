@@ -22,6 +22,20 @@ Mirrors RecipeTracker so types and conventions can be shared:
 - **Design system** (`design-system/`) — token CSS files, JSX/TSX component primitives, brand assets, and the three variable fonts. See [PLAN.md § Design system](PLAN.md#design-system) for what to consume and how
 - **Tailwind v4** — layout utilities, sharing the same `:root` CSS variables as the design system
 
+## Claude connector
+
+An [MCP](https://modelcontextprotocol.io) server lets Claude work with the household's list. It ships with the normal deploy.
+
+**Connect:** in Claude, go to Settings → Connectors → Add custom connector and enter `https://marksgrocerylist.web.app/mcp`. Sign in when asked and press **Allow**. Each household member connects their own account. Disconnect any time under Settings → Connected apps.
+
+**Tools:** `get_list`, `add_items`, `update_item`, `set_items_checked`, `remove_items`. They only reach the signed-in user's current household.
+
+**Sign-in:** OAuth 2.1 with PKCE, served by the `mcp` Cloud Function. Only Claude's callback and loopback redirect URIs are accepted. Access tokens last one hour; refresh tokens rotate and lapse after 90 days without use. Only token hashes are stored.
+
+The consent page is served from `marksgrocerylist.firebaseapp.com`, the Firebase Auth domain, because redirect sign-in fails on other hosts. If your domains differ, set `PUBLIC_ORIGIN` (the connector URL) and `CONSENT_ORIGIN` (the Auth domain) in `functions/.env`.
+
+`functions/src/mcp/list.ts` bypasses `firestore.rules`, so keep its checks in step with them.
+
 ## Stores & categories
 
 - **Default stores:** Trader Joe's, Costco, Target, QFC — editable per household.
